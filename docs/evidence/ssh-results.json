@@ -1,0 +1,222 @@
+{
+  "generated_at": "2026-12-14T09:05:33.864157+00:00",
+  "base_url": "http://127.0.0.1:8010",
+  "counts": {
+    "pass": 11,
+    "fail": 0,
+    "skip": 0,
+    "info": 4
+  },
+  "results": [
+    {
+      "area": "ssh",
+      "check": "existing server deleted for a clean run",
+      "status": "info",
+      "detail": "7e470287-e651-4685-8665-f893f9bc592f",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "server registered",
+      "status": "info",
+      "detail": "vps-b-ssh-only-45f23e (95a8c05d-99eb-4470-8e8d-f116ec10fb62) ssh_only",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "ssh credentials accepted",
+      "status": "pass",
+      "detail": "{\"username\":\"pilot\",\"port\":22,\"auth_method\":\"key\",\"use_sudo\":true,\"has_private_key\":true,\"has_password\":false,\"host_fingerprint\":null,\"host_key_verified_at\":nul",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "unpinned host key refuses to run",
+      "status": "pass",
+      "detail": "status=None http=503 error={\"error\":{\"code\":\"no_transport\",\"message\":\"cannot reach server: this server is SSH-only but SSH is not fully configured ",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "host key captured",
+      "status": "info",
+      "detail": "type=ssh-rsa fingerprint=SHA256:SVMPQXBphG4QRwQ/hwodDBaED8kcsznNgh31ruJir2E",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "captured fingerprint matches ssh-keyscan",
+      "status": "pass",
+      "detail": "api=SHA256:SVMPQXBphG4QRwQ/hwodDBaED8kcsznNgh31ruJir2E ssh-keyscan=SHA256:SVMPQXBphG4QRwQ/hwodDBaED8kcsznNgh31ruJir2E",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "host key pinned",
+      "status": "pass",
+      "detail": "SHA256:SVMPQXBphG4QRwQ/hwodDBaED8kcsznNg",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "connection test ok",
+      "status": "pass",
+      "detail": "{\"ok\": true, \"transport\": \"ssh\", \"latency_ms\": 0, \"message\": \"connected as pilot: Linux 6.8.0-1070-azure\", \"details\": {\"username\": \"pilot\", \"python3\": true, \"psutil\": true, \"docker\": true, \"systemctl\"",
+      "evidence": {
+        "ok": true,
+        "transport": "ssh",
+        "latency_ms": 0,
+        "message": "connected as pilot: Linux 6.8.0-1070-azure",
+        "details": {
+          "username": "pilot",
+          "python3": true,
+          "psutil": true,
+          "docker": true,
+          "systemctl": false
+        }
+      }
+    },
+    {
+      "area": "ssh",
+      "check": "system metrics over ssh",
+      "status": "pass",
+      "detail": "status=succeeded transport=ssh error=",
+      "evidence": {
+        "load1": 1.33,
+        "load5": 1.32,
+        "load15": 1.53,
+        "os_name": "Alpine Linux v3.20",
+        "hostname": "ssh-only-vps",
+        "boot_time": 1797223199,
+        "cpu_count": 4,
+        "disk_used": 30439440384,
+        "swap_used": 0,
+        "disk_total": 33636024320,
+        "interfaces": [
+          {
+            "name": "lo",
+            "rx_bytes": 410,
+            "tx_bytes": 410,
+            "addresses": [
+              "127.0.0.1",
+              "::1",
+              "00:00:00:00:00:00"
+            ],
+            "rx_errors": 0,
+            "tx_errors": 0,
+            "rx_packets": 4,
+            "tx_packets": 4
+          },
+          {
+            "name": "eth0",
+            "rx_bytes": 2656565,
+            "tx_bytes": 32590,
+            "addresses": [
+              "172.17.0.4",
+              "6a:48:c0:51:6a:42"
+            ],
+            "rx_errors": 0,
+            "tx_errors": 0,
+            "rx_packets": 264,
+            "tx_packets": 147
+          },
+          {
+            "name": "eth1",
+            "rx_bytes": 478553,
+            "tx_bytes": 387790,
+            "addresses": [
+              "172.20.0.7",
+              "2e:74:b4:08:01:3f"
+            ],
+            "rx_errors": 0,
+            "tx_errors": 0,
+            "rx_packets": 2006,
+            "tx_packets": 1516
+          }
+        ],
+        "swap_total": 0,
+        "cpu_percent": 11.8,
+        "filesystems": [
+          {
+            "free": 1461829632,
+            "used": 30439440384,
+            "mount": "/",
+            "total": 33636024320,
+            "device": "rootfs",
+            "fstype": "overlay",
+            "percent": 90.5
+          }
+        ],
+        "memory_used": 5493190656,
+        "architecture": "x86_64",
+        "cpu_freq_mhz": 3234.7,
+        "cpu_per_core": [
+          6.7,
+          3.3,
+          17.2,
+          20.0
+        ],
+        "disk_percent": 90.5,
+        "memory_total": 16770469888,
+        "net_rx_bytes": 3135118,
+        "net_tx_bytes": 420380,
+        "swap_percent": 0.0,
+        "kernel_version": "6.8.0-1070-azure",
+        "memory_percent": 35.8,
+        "uptime_seconds": 15929,
+        "disk_read_bytes": 53043300352,
+        "disk_write_bytes": 158057958400,
+        "memory_available": 10767052800
+      }
+    },
+    {
+      "area": "ssh",
+      "check": "ssh cpu/mem/disk reported",
+      "status": "info",
+      "detail": "cpu=11.8 mem=35.8 disk=90.5 load1=1.33",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "service inspection reports systemd absence honestly",
+      "status": "pass",
+      "detail": "status=failed error=systemd is not available on this host",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "docker inspection over ssh",
+      "status": "pass",
+      "detail": "10 containers visible",
+      "evidence": [
+        "serverpilot-api-1",
+        "sp-test-service",
+        "sp-ssh-vps",
+        "serverpilot-worker-1",
+        "serverpilot-scheduler-1",
+        "serverpilot-dashboard-1"
+      ]
+    },
+    {
+      "area": "ssh",
+      "check": "container logs over ssh",
+      "status": "pass",
+      "detail": "20 log lines",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "container restart executed and verified",
+      "status": "pass",
+      "detail": "status=succeeded verified=True note=docker inspect reported state 'running'",
+      "evidence": null
+    },
+    {
+      "area": "ssh",
+      "check": "wrong pinned host key is refused",
+      "status": "pass",
+      "detail": "server host key does not match the pinned fingerprint (Host key is not trusted for host sp-ssh-vps). If the host was rebuilt, capture and co",
+      "evidence": null
+    }
+  ]
+}

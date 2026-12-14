@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend (python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpostgres
+          POSTGRES_DB: serverpilot_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e "backend[dev]" -e agent
+      - name: Unit + integration tests
+        env:
+          SERVERPILOT_TEST_DATABASE_URL: postgresql+asyncpg://postgres:testpostgres@localhost:5432/serverpilot_test
+        run: cd backend && pytest -q --timeout=120
+      - name: Migrations apply cleanly
+        env:
+          SERVERPILOT_DATABASE_URL: postgresql+asyncpg://postgres:testpostgres@localhost:5432/serverpilot_test
+          SERVERPILOT_SECRET_KEY: ci-secret-key-0123456789abcdefghijklmnop
+          SERVERPILOT_ENCRYPTION_KEY: q-IwzZ7wjLenCqiJUOPLt2ByLEc9uvKvGmUUqIyIIXg=
+        run: |
+          cd backend
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+
+  agent:
+    name: agent
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -e "agent[dev]"
+      - run: cd agent && pytest -q
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: cd web && npm ci
+      - name: Lint
+        run: cd web && npm run lint
+      - name: Type check
+        run: cd web && npx tsc --noEmit
+      - name: Unit tests
+        run: cd web && npm test -- --run
+      - name: Production build
+        run: cd web && npm run build
+
+  docker:
+    name: docker images build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/api.Dockerfile -t serverpilot-api:ci .
+      - run: docker build -f docker/web.Dockerfile -t serverpilot-web:ci .
+      - name: Compose file validates
+        env:
+          POSTGRES_PASSWORD: ci-postgres
+          SERVERPILOT_SECRET_KEY: ci-secret-key-0123456789abcdefghijklmnop
+          SERVERPILOT_ENCRYPTION_KEY: q-IwzZ7wjLenCqiJUOPLt2ByLEc9uvKvGmUUqIyIIXg=
+        run: docker compose config --quiet

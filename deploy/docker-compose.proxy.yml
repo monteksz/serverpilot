@@ -1,0 +1,31 @@
+# Overlay that puts TLS in front of the stack:
+#   SERVERPILOT_DOMAIN=pilot.example.com ACME_EMAIL=ops@example.com \
+#     docker compose -f docker-compose.yml -f deploy/docker-compose.proxy.yml up -d
+#
+# It publishes 80/443 and keeps the API and dashboard ports bound to loopback, so the
+# only public entry point is the proxy. Requires DNS pointing here and open 80/443.
+services:
+  proxy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SERVERPILOT_DOMAIN: ${SERVERPILOT_DOMAIN:?set SERVERPILOT_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      dashboard:
+        condition: service_healthy
+    networks: [frontend]
+
+volumes:
+  caddy_data:
+  caddy_config:

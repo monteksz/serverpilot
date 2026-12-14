@@ -1,0 +1,31 @@
+[project]
+name = "serverpilot-agent"
+version = "0.1.2"
+description = "ServerPilot monitoring agent for Linux VPS instances"
+requires-python = ">=3.10"
+dependencies = [
+  "httpx==0.28.1",
+  "psutil==6.1.1",
+]
+
+[project.optional-dependencies]
+docker = ["docker==7.1.0"]
+dev = [
+  "pytest==8.3.4",
+  "pytest-asyncio==0.26.0",
+  "pytest-timeout==2.3.1",
+]
+
+[project.scripts]
+serverpilot-agent = "serverpilot_agent.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["serverpilot_agent*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

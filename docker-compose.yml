@@ -1,0 +1,156 @@
+name: serverpilot
+
+x-api-env: &api-env
+  SERVERPILOT_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-serverpilot}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-serverpilot}
+  # Redis is used for Celery only. Logical DBs are separated so a future cache (DB 0)
+  # can never evict broker messages (DB 1) — and a cache should use its own instance.
+  SERVERPILOT_REDIS_URL: redis://redis:6379/0
+  SERVERPILOT_CELERY_BROKER_URL: redis://redis:6379/1
+  SERVERPILOT_CELERY_RESULT_BACKEND: redis://redis:6379/2
+  SERVERPILOT_SECRET_KEY: ${SERVERPILOT_SECRET_KEY:?set SERVERPILOT_SECRET_KEY}
+  SERVERPILOT_ENCRYPTION_KEY: ${SERVERPILOT_ENCRYPTION_KEY:?set SERVERPILOT_ENCRYPTION_KEY}
+  SERVERPILOT_ENVIRONMENT: ${SERVERPILOT_ENVIRONMENT:-production}
+  SERVERPILOT_CORS_ORIGINS: ${SERVERPILOT_CORS_ORIGINS:-http://localhost:3000}
+  SERVERPILOT_ALLOW_REGISTRATION: ${SERVERPILOT_ALLOW_REGISTRATION:-true}
+  SERVERPILOT_DEBUG: "false"
+  # Heartbeat age after which a server is marked offline (and an alert can fire).
+  SERVERPILOT_AGENT_OFFLINE_AFTER_SECONDS: "${SERVERPILOT_AGENT_OFFLINE_AFTER_SECONDS:-90}"
+  # Role granted to self-registered accounts after the first (admin) one.
+  SERVERPILOT_DEFAULT_REGISTRATION_ROLE: "${SERVERPILOT_DEFAULT_REGISTRATION_ROLE:-viewer}"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-serverpilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-serverpilot}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-serverpilot} -d ${POSTGRES_DB:-serverpilot}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # noeviction is mandatory here: this instance holds the Celery broker queue.
+    # Under allkeys-lru Redis would silently drop queued task messages when memory
+    # pressure hits, losing dispatched work. With noeviction, writes fail loudly
+    # instead (enqueue surfaces an error, the API falls back to in-process dispatch)
+    # and the process keeps answering reads/acks. Keep the result backend small and
+    # bounded via result_expires; do not point a cache at this instance.
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --save
+      - ""
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-256mb}
+      - --maxmemory-policy
+      - noeviction
+      - --appendfsync
+      - everysec
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend]
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      SERVERPILOT_SCHEDULER_ENABLED: "true"
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn serverpilot.main:app --host 0.0.0.0 --port 8000 --proxy-headers"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8000}:8000"
+    networks: [backend, frontend]
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      SERVERPILOT_SCHEDULER_ENABLED: "false"
+    command: celery -A serverpilot.worker.celery_app.celery_app worker --loglevel=INFO --concurrency=2
+    # The api image's HTTP healthcheck cannot pass in a worker container, so it is
+    # replaced here (otherwise the service is reported unhealthy while working fine).
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - celery -A serverpilot.worker.celery_app.celery_app inspect ping -d celery@$$HOSTNAME
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [backend]
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      SERVERPILOT_SCHEDULER_ENABLED: "false"
+    command: celery -A serverpilot.worker.celery_app.celery_app beat --loglevel=INFO --pidfile=/tmp/celerybeat.pid
+    # beat has no port and no worker to ping: the inherited HTTP healthcheck would
+    # report a healthy scheduler as unhealthy forever.
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [backend]
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVERPILOT_API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: ""
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${DASHBOARD_PORT:-3000}:3000"
+    networks: [frontend]
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  backend:
+    internal: true
+  frontend:

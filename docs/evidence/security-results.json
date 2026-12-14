@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-12-14T09:13:26.629380+00:00",
+  "base_url": "http://127.0.0.1:8010",
+  "counts": {
+    "pass": 9,
+    "fail": 0,
+    "skip": 0,
+    "info": 2
+  },
+  "results": [
+    {
+      "area": "security",
+      "check": "anonymous request refused: /api/v1/servers",
+      "status": "pass",
+      "detail": "HTTP 401",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "anonymous request refused: /api/v1/management/jobs",
+      "status": "pass",
+      "detail": "HTTP 401",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "anonymous request refused: /api/v1/audit-logs",
+      "status": "pass",
+      "detail": "HTTP 401",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "agent heartbeat with a bogus secret is refused",
+      "status": "pass",
+      "detail": "HTTP 401 {\"error\":{\"code\":\"unauthorized\",\"message\":\"agent unknown, disabled or revoked\"}}",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "ssh config endpoint never returns key material",
+      "status": "pass",
+      "detail": "has_private_key=True",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "viewer account created",
+      "status": "info",
+      "detail": "viewer-b7001c30@example.com id=52c10199-9cbc-4c22-a051-9d885029718d",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "viewer can read",
+      "status": "pass",
+      "detail": "HTTP 200",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "viewer cannot create servers",
+      "status": "pass",
+      "detail": "HTTP 403",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "viewer cannot create management jobs",
+      "status": "pass",
+      "detail": "HTTP 403",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "public health payload has no driver text",
+      "status": "pass",
+      "detail": "{\"status\":\"ok\",\"version\":\"0.1.2\",\"environment\":\"production\",\"database\":{\"ok\":true,\"code\":null},\"dispatch\":{\"mode\":\"in-pr",
+      "evidence": null
+    },
+    {
+      "area": "security",
+      "check": "rate limiter present",
+      "status": "info",
+      "detail": "/health is unauthenticated and outside /api/v1 by design; burst codes=[200, 200, 200, 200, 200]",
+      "evidence": null
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-12-14T09:07:40.128831+00:00",
+  "base_url": "http://127.0.0.1:8010",
+  "counts": {
+    "pass": 1,
+    "fail": 0,
+    "skip": 0,
+    "info": 3
+  },
+  "results": [
+    {
+      "area": "accuracy",
+      "check": "samples collected",
+      "status": "info",
+      "detail": "3 samples over ~6s",
+      "evidence": null
+    },
+    {
+      "area": "accuracy",
+      "check": "history endpoint returns points",
+      "status": "pass",
+      "detail": "4 points",
+      "evidence": null
+    },
+    {
+      "area": "accuracy",
+      "check": "cpu sampling variance",
+      "status": "info",
+      "detail": "min=8.5 max=8.5 stdev=0.0 (different instants, not different truths)",
+      "evidence": null
+    },
+    {
+      "area": "accuracy",
+      "check": "collection interval observed",
+      "status": "info",
+      "detail": "27.9s between stored samples (agent default is 30s; SSH polling is scheduler-driven)",
+      "evidence": null
+    }
+  ]
+}

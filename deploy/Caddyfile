@@ -1,0 +1,70 @@
+# ServerPilot — Caddy reverse proxy (TLS terminated here, automatic certificates)
+#
+# Usage:
+#   SERVERPILOT_DOMAIN=pilot.example.com ACME_EMAIL=ops@example.com \
+#     docker compose -f docker-compose.yml -f deploy/docker-compose.proxy.yml up -d
+#
+# Caddy obtains and renews the certificate over ACME (HTTP-01/TLS-ALPN) — no certbot,
+# no cron job. It needs: a DNS A/AAAA record for SERVERPILOT_DOMAIN pointing at this
+# host, and inbound 80 + 443 open. Nothing here claims TLS works without those.
+
+{
+	email {$ACME_EMAIL}
+	# The admin API would be bound to localhost only; disabling it keeps the attack
+	# surface to the two listeners below.
+	admin off
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SERVERPILOT_DOMAIN} {
+	encode zstd gzip
+
+	# A monitoring control plane never needs large uploads; the API is JSON-only.
+	request_body {
+		max_size 2MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# API, agent artifact downloads and the health probe go to FastAPI.
+	@api path /api/* /downloads/* /health
+	handle @api {
+		reverse_proxy api:8000 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			# Metric history queries and AI diagnosis can take a while.
+			transport http {
+				read_timeout 180s
+				write_timeout 180s
+			}
+		}
+	}
+
+	# WebSocket feed for the live overview. Caddy upgrades the connection itself, but the
+	# explicit timeout matters: the default 0 idle timeout would drop idle sockets.
+	@ws path /ws/*
+	handle @ws {
+		reverse_proxy api:8000 {
+			header_up X-Real-IP {remote_host}
+			transport http {
+				read_timeout 1h
+				write_timeout 1h
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy dashboard:3000 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+}

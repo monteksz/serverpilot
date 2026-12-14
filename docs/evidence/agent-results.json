@@ -1,0 +1,173 @@
+{
+  "generated_at": "2026-12-14T09:15:25.035889+00:00",
+  "base_url": "http://127.0.0.1:8010",
+  "counts": {
+    "pass": 15,
+    "fail": 0,
+    "skip": 0,
+    "info": 3
+  },
+  "results": [
+    {
+      "area": "agent",
+      "check": "server registered",
+      "status": "info",
+      "detail": "vps-a-agent-host (155b93f8-1d23-48f0-bd99-3ad1eb7945a6)",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "agent enrolled",
+      "status": "pass",
+      "detail": "agent id 6e529403-90dd-45ff-9bab-239a6c164140",
+      "evidence": {
+        "id": "6e529403-90dd-45ff-9bab-239a6c164140",
+        "name": "serverpilot-agent",
+        "status": "online",
+        "version": "0.1.2",
+        "platform": "linux-x86_64",
+        "collectors": [
+          "cpu",
+          "memory",
+          "disk",
+          "network",
+          "system",
+          "processes",
+          "services",
+          "docker"
+        ],
+        "capabilities": [
+          "get_container_logs",
+          "get_docker_containers",
+          "get_processes",
+          "get_service_status",
+          "get_services",
+          "get_system_info",
+          "get_system_metrics",
+          "restart_container",
+          "restart_service",
+          "start_container",
+          "start_service",
+          "stop_container",
+          "stop_service"
+        ],
+        "enabled": true,
+        "last_heartbeat_at": "2026-12-14T09:15:20.280397Z",
+        "last_telemetry_at": "2026-12-14T09:15:14.627683Z",
+        "enrolled_at": "2026-12-14T08:39:32.715798Z"
+      }
+    },
+    {
+      "area": "agent",
+      "check": "agent online (heartbeat fresh)",
+      "status": "pass",
+      "detail": "status=online last_heartbeat=2026-12-14T09:15:20.280397Z",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "agent version",
+      "status": "info",
+      "detail": "0.1.2",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "telemetry stored",
+      "status": "info",
+      "detail": "ts=2026-12-14T09:15:14.627683Z",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "cpu collected",
+      "status": "pass",
+      "detail": "cpu_percent=5.9 cpu_count=4 (native: %Cpu(s):  4.8 us,  2.4 sy,  0.0 ni, 92.9 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st)",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "per-core cpu collected",
+      "status": "pass",
+      "detail": "4 cores reported",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "memory total matches /proc/meminfo",
+      "status": "pass",
+      "detail": "api=16770469888 /proc=16770469888",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "memory percent close to /proc/meminfo",
+      "status": "pass",
+      "detail": "api=35.9% native=36.1% (gap = sampling offset, psutil uses MemAvailable)",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "swap collected",
+      "status": "pass",
+      "detail": "api=0 /proc=0",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "disk total equals the sum of physical filesystems",
+      "status": "pass",
+      "detail": "api=190886379520 sum(physical)=190886379520 (3 physical, 1 synthetic)",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "root filesystem percent matches statvfs",
+      "status": "pass",
+      "detail": "agent=91.11% statvfs=91.11% (df reports 97% because it excludes reserved blocks)",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "network counters track /proc/net/dev",
+      "status": "pass",
+      "detail": "api rx=21514881545 tx=2140175995 | /proc rx=22065612184 tx=2023265126 | skew=2.5% (sample age, not drift)",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "uptime within a minute of /proc/uptime",
+      "status": "pass",
+      "detail": "api=16515s /proc=16525s",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "system info over the agent transport",
+      "status": "pass",
+      "detail": "hostname=codespaces-147669 status=succeeded",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "process snapshot stored",
+      "status": "pass",
+      "detail": "5 rows",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "dashboard overview counts this server",
+      "status": "pass",
+      "detail": "total=9 online=2 cpu_avg=12.61 mem_avg=27.31",
+      "evidence": null
+    },
+    {
+      "area": "agent",
+      "check": "historical metrics available",
+      "status": "pass",
+      "detail": "98 points in 1h",
+      "evidence": null
+    }
+  ]
+}

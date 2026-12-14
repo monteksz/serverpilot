@@ -1,0 +1,17 @@
+# Copy to /etc/serverpilot/agent.toml (installed layout) or ./serverpilot-agent.toml (dev).
+[agent]
+api_url = "https://pilot.example.com"
+collection_interval = 30        # seconds between telemetry submissions
+heartbeat_interval = 20         # seconds between heartbeats
+request_timeout = 15            # per-request timeout in seconds
+log_level = "INFO"
+verify_tls = true
+# ca_bundle = "/etc/ssl/certs/internal-ca.pem"   # custom CA instead of verify_tls=false
+process_limit = 25              # processes per snapshot
+snapshot_every = 4              # send processes/services/docker every Nth tick
+state_path = "/var/lib/serverpilot/agent-state.json"
+enabled_collectors = ["cpu", "memory", "disk", "network", "system", "processes", "services", "docker"]
+
+# The enrollment token is only needed once; prefer `serverpilot-agent enroll --token ...`
+# or the SERVERPILOT_ENROLLMENT_TOKEN environment variable rather than storing it here.
+# enrollment_token = "<single-use-token>"

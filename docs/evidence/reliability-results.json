@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-12-14T09:07:33.694788+00:00",
+  "base_url": "http://127.0.0.1:8010",
+  "counts": {
+    "pass": 4,
+    "fail": 0,
+    "skip": 0,
+    "info": 1
+  },
+  "results": [
+    {
+      "area": "reliability",
+      "check": "approval + execution reaches succeeded",
+      "status": "pass",
+      "detail": "status=succeeded transport=ssh duration_ms=460",
+      "evidence": null
+    },
+    {
+      "area": "reliability",
+      "check": "execution is audit-logged",
+      "status": "pass",
+      "detail": "10 recent audit rows",
+      "evidence": null
+    },
+    {
+      "area": "reliability",
+      "check": "duplicate mutation is refused with 409",
+      "status": "pass",
+      "detail": "first=201 second=409",
+      "evidence": null
+    },
+    {
+      "area": "reliability",
+      "check": "in-flight job cancelled",
+      "status": "info",
+      "detail": "d94bf561-c8cd-49fe-b4d7-90a320948ef3",
+      "evidence": null
+    },
+    {
+      "area": "reliability",
+      "check": "mutating job does not run before approval",
+      "status": "pass",
+      "detail": "status after 4s=awaiting_approval",
+      "evidence": null
+    }
+  ]
+}

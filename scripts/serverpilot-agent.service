@@ -1,0 +1,35 @@
+[Unit]
+Description=ServerPilot monitoring agent
+Documentation=https://github.com/your-org/serverpilot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=serverpilot
+Group=serverpilot
+ExecStart=/opt/serverpilot-agent/venv/bin/serverpilot-agent run --config /etc/serverpilot/agent.toml
+Restart=always
+RestartSec=10
+StateDirectory=serverpilot
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+SupplementaryGroups=docker
+OOMScoreAdjust=200
+MemoryMax=192M
+CPUQuota=25%
+
+[Install]
+WantedBy=multi-user.target

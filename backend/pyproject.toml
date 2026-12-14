@@ -1,0 +1,63 @@
+[project]
+name = "serverpilot-api"
+version = "0.1.2"
+description = "ServerPilot central API server"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.115.6",
+  "uvicorn[standard]==0.34.0",
+  "sqlalchemy[asyncio]==2.0.36",
+  "asyncpg==0.30.0",
+  "alembic==1.14.0",
+  "pydantic==2.10.4",
+  "pydantic-settings==2.7.0",
+  "PyJWT==2.10.1",
+  "argon2-cffi==23.1.0",
+  "cryptography==44.0.0",
+  "httpx==0.28.1",
+  "asyncssh==2.19.0",
+  "psutil==6.1.1",
+  "docker==7.1.0",
+  # celery 5.4's redis transport refuses redis-py < 6.1 (VersionMismatch at startup).
+  "redis==6.4.0",
+  "celery==5.4.0",
+  # kombu 5.7's redis transport requires redis-py >= 6.1 and imports `packaging` at
+  # module load. Both were found by running the real worker in the compose stack:
+  # without them the worker crash-loops with VersionMismatch / ModuleNotFoundError.
+  # (The `celery[redis]` extra is deliberately not used: it caps redis-py below 6.)
+  "kombu==5.7.0",
+  "packaging==24.2",
+  "python-multipart==0.0.20",
+  "email-validator==2.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.4",
+  "pytest-asyncio==0.26.0",
+  "pytest-timeout==2.3.1",
+  "respx==0.22.0",
+  "aiosqlite==0.20.0",
+  "pyyaml==6.0.2",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["serverpilot*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+# `live` tests talk to a running stack over HTTP and must never run in the default suite.
+addopts = "-m 'not live'"
+markers = [
+  "live: talks to a real running stack (SERVERPILOT_LIVE_BASE_URL); deselected by default",
+  "unit: no database, no network",
+  "integration: real PostgreSQL, API driven through ASGI",
+]
