@@ -3,8 +3,8 @@
 **Your Servers. One Dashboard. Total Visibility.**
 
 ServerPilot is a self-hosted, AI-assisted monitoring and management platform for fleets of Linux
-VPS instances. It talks to each host over one of two transports — a small Python agent that dials
-out, or SSH as a fallback — behind a single execution interface, so the dashboard never cares how
+VPS instances. It talks to each host over one of two transports a small Python agent that dials
+out, or SSH as a fallback behind a single execution interface, so the dashboard never cares how
 it reached a server.
 
 ```
@@ -31,7 +31,7 @@ host except SSH, and that is optional.
 | `api` | `docker/api.Dockerfile` → uvicorn | 8000 | FastAPI: auth + RBAC, servers, agents, telemetry ingest, monitoring queries, management jobs, alerts, AI, audit. Applies Alembic migrations on startup |
 | `worker` | same image, `celery worker` | – | Executes management jobs when `SERVERPILOT_CELERY_DISPATCH_ENABLED=true`, and runs scheduled maintenance |
 | `scheduler` | same image, `celery beat` | – | Periodic work: retention purge, offline sweep, recovery of unclaimed jobs |
-| `postgres` | `postgres:16-alpine` | 5432 | Single source of truth — servers, agents, metrics, snapshots, jobs, alerts, audit |
+| `postgres` | `postgres:16-alpine` | 5432 | Single source of truth servers, agents, metrics, snapshots, jobs, alerts, audit |
 | `redis` | `redis:7-alpine` (`noeviction`, AOF) | 6379 | Celery broker and result backend. Deliberately **not** a cache |
 
 Request flow:
@@ -79,7 +79,7 @@ chooses whichever transport can serve it right now. The dashboard contains no tr
 | Config / validation | Pydantic v2 + pydantic-settings | 2.10 / 2.7 | Every `SERVERPILOT_*` setting is typed and validated at boot |
 | Passwords | argon2-cffi | 23.1 | Argon2id, tuned parameters |
 | Tokens | PyJWT | 2.10 | Short-lived access tokens, rotating refresh tokens |
-| Secrets at rest | cryptography (Fernet) | 44.0 | SSH keys, bot tokens, AI keys — encrypted with a key that is never in the database |
+| Secrets at rest | cryptography (Fernet) | 44.0 | SSH keys, bot tokens, AI keys encrypted with a key that is never in the database |
 | SSH | asyncssh | 2.19 | Non-blocking SSH with strict host-key verification |
 | Background work | Celery + kombu + redis-py | 5.4 / 5.7 / 6.4 | Durable dispatch of approved jobs; pinned deliberately (see `backend/pyproject.toml`) |
 | Database | PostgreSQL | 16 | JSONB, bigint metrics, real concurrency for tests |
@@ -122,7 +122,7 @@ serverpilot/
 
 ## Documentation centre
 
-The dashboard ships its own documentation at **`/docs`** — 49 articles across Getting Started,
+The dashboard ships its own documentation at **`/docs`** 49 articles across Getting Started,
 Installation, Quick Start, Server Connection, Monitoring, Server Management, Security, Troubleshooting,
 FAQ and Changelog. It has a category sidebar, search over titles and body text, per-article table of
 contents, breadcrumbs and previous/next navigation, and it is reachable without logging in so it can be
@@ -135,32 +135,32 @@ a limitation, not as a feature.
 
 ## What it actually does
 
-**Monitoring** — CPU (overall + per core + frequency), memory and swap, filesystem usage and disk
+**Monitoring** CPU (overall + per core + frequency), memory and swap, filesystem usage and disk
 I/O, per-interface network counters with derived throughput, load average, uptime, boot time, OS and
 kernel identity. History is stored in PostgreSQL and served raw or aggregated (1m/5m/15m/1h/1d) for
 the last hour, 6h, 24h, 7d, 30d or a custom range.
 
-**Processes, services, containers** — the latest process snapshot per host (PID, name, user, CPU%,
+**Processes, services, containers** the latest process snapshot per host (PID, name, user, CPU%,
 RSS, state), systemd unit states, and Docker container inventory with state, image and logs.
 
-**Management with a safety rail** — a closed catalog of 13 operations (metrics, processes, services,
+**Management with a safety rail** a closed catalog of 13 operations (metrics, processes, services,
 container inspect/logs, service start/stop/restart, container start/stop/restart). Every mutating
 operation becomes an *execution job* that a second pair of eyes approves, then executes through
 whichever transport is healthy, then **verifies by reading the host back**. Nothing in the product can
 run an arbitrary shell command.
 
-**Alerts** — threshold rules per metric (CPU, RAM, swap, disk, load), offline server/agent detection,
+**Alerts** threshold rules per metric (CPU, RAM, swap, disk, load), offline server/agent detection,
 service-down and container-stopped rules, with severity, cooldown, consecutive-evaluation gating,
 deduplication (one open alert per rule+server+target), acknowledgement and recovery notifications.
 
-**Telegram notifications** — bot token and chat id are stored encrypted, never returned to the
+**Telegram notifications** bot token and chat id are stored encrypted, never returned to the
 browser, with a delivery log and a "send test" button.
 
-**AI assistant** — Ollama or any OpenAI-compatible endpoint. It receives only aggregated monitoring
+**AI assistant** Ollama or any OpenAI-compatible endpoint. It receives only aggregated monitoring
 facts, returns facts vs. hypotheses vs. recommendations with the evidence attached, and cannot execute
 anything: its proposals enter the same approval pipeline as a human request.
 
-**Audit trail** — every login, registration, server change, SSH configuration change, job decision and
+**Audit trail** every login, registration, server change, SSH configuration change, job decision and
 AI proposal is written to `audit_logs` with actor, IP, user agent and detail.
 
 ## Features at a glance
@@ -182,9 +182,9 @@ AI proposal is written to `audit_logs` with actor, IP, user agent and detail.
 |  |  |
 |---|---|
 | <img src="docs/screenshots/monitoring.png" width="460" alt="Monitoring page" /> | <img src="docs/screenshots/docker.png" width="460" alt="Docker page" /> |
-| **Monitoring** — CPU, RAM, disk, load and network history for one host, with peaks, averages and 1h–30d aggregation on top of the raw samples the agent sent | **Docker** — container inventory read over the agent or SSH, with logs and start/stop/restart actions that go through the approval pipeline |
+| **Monitoring** CPU, RAM, disk, load and network history for one host, with peaks, averages and 1h–30d aggregation on top of the raw samples the agent sent | **Docker** container inventory read over the agent or SSH, with logs and start/stop/restart actions that go through the approval pipeline |
 | <img src="docs/screenshots/executions.png" width="460" alt="Executions page" /> | <img src="docs/screenshots/docs.png" width="460" alt="Documentation centre" /> |
-| **Executions** — every operation with who requested it, who approved it, which transport ran it, and what the post-execution verification found | **Documentation** — the in-app docs at `/docs`: 49 articles, search, table of contents, previous/next, readable without logging in |
+| **Executions** every operation with who requested it, who approved it, which transport ran it, and what the post-execution verification found | **Documentation** the in-app docs at `/docs`: 49 articles, search, table of contents, previous/next, readable without logging in |
 
 Screenshots are of the running 0.1.2 build against a single Linux host (`codespace-host`) with the
 agent enrolled. They show sample data; nothing in them is production infrastructure.
@@ -290,7 +290,7 @@ Use it for hosts where you cannot install the agent (or while you are rolling it
 4. Press **Capture key**, compare the `SHA256:` fingerprint with the host console
    (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`), then **Save SSH configuration** to pin it.
 
-Until a host key is pinned, SSH operations are refused — this is deliberate: a mismatch is reported as
+Until a host key is pinned, SSH operations are refused this is deliberate: a mismatch is reported as
 an error instead of being silently trusted. Supported over SSH: metrics, processes, services, container
 inventory, container logs, service and container lifecycle.
 
@@ -301,7 +301,7 @@ inventory, container logs, service and container lifecycle.
   model name, API key (encrypted).
 
 Add providers under **AI Assistant → Add provider**, then **Test** to run a health check. Diagnosis
-sends the latest sample, 24h aggregate summary, top processes, inactive services and container states —
+sends the latest sample, 24h aggregate summary, top processes, inactive services and container states
 never credentials, never a shell channel.
 
 ## Telegram notifications
@@ -366,7 +366,7 @@ below are the defaults; only the starred ones must be set for a real deployment.
 The stack itself speaks plain HTTP: TLS belongs in front of it. Two drop-in configurations ship in
 `deploy/`, both validated with their own tooling (`caddy validate`, `nginx -t`).
 
-**Caddy (automatic certificates)** — the shortest path:
+**Caddy (automatic certificates)** the shortest path:
 
 ```bash
 export SERVERPILOT_DOMAIN=pilot.example.com ACME_EMAIL=ops@example.com
@@ -376,10 +376,10 @@ docker compose -f docker-compose.yml -f deploy/docker-compose.proxy.yml up -d
 Caddy obtains and renews the certificate over ACME, redirects HTTP to HTTPS, adds HSTS and the
 security headers, caps request bodies at 2 MB and proxies `/api/*`, `/downloads/*`, `/health` and
 `/ws/*` (WebSocket) to the API while everything else goes to the dashboard. Requirements: a DNS
-record for the domain pointing here and inbound 80/443 open. Nothing is encrypted until that exists —
+record for the domain pointing here and inbound 80/443 open. Nothing is encrypted until that exists
 the compose overlay is not a claim that TLS is already active.
 
-**Nginx** — `deploy/nginx.conf` is the equivalent for an existing nginx: TLS 1.2/1.3, HTTP→HTTPS
+**Nginx** `deploy/nginx.conf` is the equivalent for an existing nginx: TLS 1.2/1.3, HTTP→HTTPS
 redirect with an ACME challenge location, `map $http_upgrade $connection_upgrade` for the WebSocket,
 `client_max_body_size 2m`, forwarded headers and explicit timeouts. Replace `__SERVERPILOT_DOMAIN__`
 and obtain certificates with certbot (or mount your own CA); nginx will refuse to start without them.
@@ -414,7 +414,7 @@ Redis is a **broker plus result backend**, never a cache. The compose file runs 
 queued task messages under memory pressure and an approved management action would vanish.
 
 What happens when Redis is full: with `noeviction` the write fails instead of an eviction, the API
-receives that error, records it on the job, and dispatches the operation **in-process** — the user's
+receives that error, records it on the job, and dispatches the operation **in-process** the user's
 approved action still runs. Size `REDIS_MAXMEMORY` above your peak queue depth (each task message is
 a few hundred bytes). Results are dropped after `result_expires=3600`, so the backend cannot grow
 without bound.
@@ -497,7 +497,7 @@ These are deliberate or known, not a wish list:
   `SERVERPILOT_SCHEDULER_ENABLED=false` on them and run the Celery `worker`/`scheduler`.
 * **systemd operations need systemd.** On containers, distroless images or anything without systemd the
   service endpoints report that absence instead of pretending; Docker management is the alternative.
-* **Docker management needs access to the Docker API** — either the socket (root-equivalent) or a
+* **Docker management needs access to the Docker API** either the socket (root-equivalent) or a
   restricted sudoers rule. The SSH transport only uses sudo when `use_sudo` is configured.
 * **Linux only.** The agent collectors are `psutil`-based; Windows and macOS are untested and unsupported.
 * **Metrics are sampled**, not continuous: the value you see is the last sample, and history is the
@@ -517,4 +517,4 @@ See `CONTRIBUTING.md`. Please run `make test` before opening a pull request.
 
 ## License
 
-AGPL-3.0 — see [LICENSE](LICENSE).
+AGPL-3.0 see [LICENSE](LICENSE).

@@ -1,12 +1,5 @@
 # Security policy
 
-## Reporting a vulnerability
-
-Please email `security@serverpilot.example` (replace with your real address) with a description,
-reproduction steps and affected version. Do **not** open a public issue for a suspected vulnerability.
-We aim to acknowledge within 72 hours and to ship a fix or mitigation within 30 days for high-severity
-issues.
-
 ## Supported versions
 
 Only the latest release receives security fixes while the project is pre-1.0.
@@ -36,7 +29,7 @@ Only the latest release receives security fixes while the project is pre-1.0.
 **Configuration safety (0.1.1)**
 
 * In production the API refuses to start when `SERVERPILOT_SECRET_KEY` is empty, shorter than 32
-  characters, a known placeholder, or too repetitive — and it refuses to start without
+  characters, a known placeholder, or too repetitive and it refuses to start without
   `SERVERPILOT_ENCRYPTION_KEY`.
 * Configuration errors are raised as `ConfigurationError` built only from pydantic's `msg` fields, so
   the usual `input_value='<the secret>'` repr never reaches the logs.
@@ -51,7 +44,7 @@ Only the latest release receives security fixes while the project is pre-1.0.
   Telegram bot tokens and AI API keys. Ciphertext is prefixed `v1:` for future rotation.
 * The key lives in the process environment only. In production the API refuses to start without it
   rather than deriving a development key.
-* Agent secrets are stored as `HMAC-SHA256(SERVERPILOT_SECRET_KEY, SHA256(secret))` — fast enough for
+* Agent secrets are stored as `HMAC-SHA256(SERVERPILOT_SECRET_KEY, SHA256(secret))` fast enough for
   the heartbeat hot path, and useless without the server key.
 
 **Authorization**
@@ -76,7 +69,7 @@ comment, and an admin approving their own request is visible in the audit log.
 - [ ] Use a dedicated low-privilege SSH account with narrow sudoers rules; never root.
 - [ ] Pin host keys for every SSH-managed host and re-verify after rebuilds.
 - [ ] Put PostgreSQL and Redis on a private network (the compose file does this: `backend` is internal).
-- [ ] Back up the database **and** keep `SERVERPILOT_ENCRYPTION_KEY` in a secret manager — losing it
+- [ ] Back up the database **and** keep `SERVERPILOT_ENCRYPTION_KEY` in a secret manager losing it
       makes stored credentials unrecoverable by design.
 - [ ] Rotate agent credentials by revoking the agent and re-enrolling it.
 

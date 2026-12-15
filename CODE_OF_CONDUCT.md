@@ -29,9 +29,6 @@ This code applies in project spaces (issues, pull requests, discussions, chat) a
 the project in public. Maintainers may remove, edit or reject contributions that violate it, and may
 temporarily or permanently ban contributors for behaviour they deem inappropriate.
 
-Report incidents to `conduct@serverpilot.example`. Maintainers will review and respond confidentially,
-and will respect the reporter's privacy.
-
 ## Attribution
 
 Adapted from the Contributor Covenant, version 2.1.

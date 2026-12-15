@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows Keep a Changelog and the
 project adheres to Semantic Versioning.
 
-## [0.1.2] — second review round
+## [0.1.2] second review round
 
 ### Fixed
 - **Rate limiter grew without bound.** Buckets were only pruned when their own key was touched, so
@@ -37,7 +37,7 @@ project adheres to Semantic Versioning.
   semantics, pool sizing.
 - Agent tests pinning `verify_tls = true` by default.
 
-## [0.1.1] — hardening round
+## [0.1.1] hardening round
 
 ### Fixed
 - **`SECRET_KEY` validation was a no-op.** Production now rejects empty, short, repetitive

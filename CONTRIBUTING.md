@@ -21,20 +21,20 @@ A PostgreSQL instance is required for the backend tests (`tests/conftest.py` rea
 1. Open an issue describing the problem before large changes.
 2. Branch from `main`: `feat/…`, `fix/…`, `docs/…`.
 3. Keep commits focused; conventional-commit subjects are preferred.
-4. Add tests with the change — a bug fix without a regression test will be sent back.
+4. Add tests with the change a bug fix without a regression test will be sent back.
 5. Run `make lint test` and make sure it is green.
 6. Open a pull request using the template; describe what you verified and how.
 
 ## Adding a new management operation
 
-Order matters — all five steps are required, and the pull request is rejected if any is missing:
+Order matters all five steps are required, and the pull request is rejected if any is missing:
 
-1. `backend/serverpilot/operations.py` — add an `OperationSpec` with a strict Pydantic params model
+1. `backend/serverpilot/operations.py` add an `OperationSpec` with a strict Pydantic params model
    (validate every string with a regex; never interpolate user input into a shell), permission,
    transports, timeout and `mutating` flag.
-2. `agent/serverpilot_agent/operations.py` — implement the handler; raise `OperationError` on failure.
+2. `agent/serverpilot_agent/operations.py` implement the handler; raise `OperationError` on failure.
    No `shell=True`, no user-controlled argv beyond validated names.
-3. `backend/serverpilot/transports/ssh.py` — implement the SSH path (or explicitly exclude the
+3. `backend/serverpilot/transports/ssh.py` implement the SSH path (or explicitly exclude the
    operation from `SSH_CAPABILITIES`). Prefer the Python probe scripts in `remote_scripts.py`.
 4. Add verification: extend `SSHTransport.verify` and/or `READ_OP_FOR_MUTATION` in
    `services/execution.py` so the result is read back from the host.
