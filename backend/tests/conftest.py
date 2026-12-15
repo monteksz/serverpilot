@@ -58,8 +58,19 @@ async def clean_db(_schema):
     engine = get_engine()
     tables = ", ".join(f'"{t}"' for t in Base.metadata.tables)
     async with engine.begin() as conn:
+        # Fail fast instead of hanging if something still holds a lock on these tables.
+        await conn.execute(text("SET LOCAL lock_timeout = '15s'"))
         await conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
     yield
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def _stop_dispatch_tasks():
+    """Never let an in-process dispatch task outlive the test that started it."""
+    yield
+    from serverpilot.services import execution as execution_service
+
+    await execution_service.cancel_background_tasks()
 
 
 @pytest_asyncio.fixture

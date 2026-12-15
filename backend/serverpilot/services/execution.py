@@ -403,6 +403,9 @@ async def schedule_dispatch(db: AsyncSession, job: ExecutionJob) -> str:
     return "in-process"
 
 
+_background_tasks: set[asyncio.Task[None]] = set()
+
+
 def spawn(job_id: uuid.UUID) -> None:
     """Schedule dispatch on the running event loop (fire and forget, logged)."""
 
@@ -417,7 +420,24 @@ def spawn(job_id: uuid.UUID) -> None:
     except RuntimeError:  # pragma: no cover - no loop (unit tests calling directly)
         return
     task = loop.create_task(_runner())
+    # Keep a strong reference: the event loop only holds weak references to tasks, so a
+    # fire-and-forget task can otherwise be garbage collected while it is still running.
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
     task.add_done_callback(lambda t: t.exception() if not t.cancelled() else None)
+
+
+async def cancel_background_tasks() -> None:
+    """Cancel in-flight in-process dispatch tasks and wait until they have stopped.
+
+    Used by the test harness between tests, so that a dispatch task from one test cannot
+    keep a database connection or lock alive into the next one.
+    """
+    pending = [task for task in _background_tasks if not task.done()]
+    for task in pending:
+        task.cancel()
+    if pending:
+        await asyncio.gather(*pending, return_exceptions=True)
 
 
 async def recover_unclaimed_jobs(

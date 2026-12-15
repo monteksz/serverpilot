@@ -28,13 +28,28 @@ async def _age_job(job_id: str, **fields) -> None:
         await db.flush()
 
 
-async def test_queued_job_never_dispatched_is_recovered(client, admin, server, agent):
-    created = await client.post(
-        f"{API}/management/jobs",
-        json={"server_id": server["id"], "operation": "get_system_metrics", "params": {}},
-        headers=admin,
-    )
-    job_id = created.json()["id"]
+async def _create_job_without_dispatch(client, admin, server, monkeypatch, operation="get_system_metrics") -> str:
+    """Create a job but keep the in-process dispatcher from touching it.
+
+    Read-only operations are auto-approved and dispatched in the background the moment
+    they are created. These tests then rewrite the row to simulate a crash window, so a
+    live dispatcher would race with that rewrite (it can win and leave the job
+    `dispatched`). Suppressing `spawn` only for the create call recreates the real
+    window: the job was accepted, but no executor ever received it.
+    """
+    with monkeypatch.context() as patch:
+        patch.setattr(execution_service, "spawn", lambda job_id: None)
+        created = await client.post(
+            f"{API}/management/jobs",
+            json={"server_id": server["id"], "operation": operation, "params": {}},
+            headers=admin,
+        )
+    assert created.status_code == 201, created.text
+    return created.json()["id"]
+
+
+async def test_queued_job_never_dispatched_is_recovered(client, admin, server, agent, monkeypatch):
+    job_id = await _create_job_without_dispatch(client, admin, server, monkeypatch)
     # Recreate the crash window: the job was accepted but no executor ever took it.
     await _age_job(job_id, status=JobStatus.QUEUED, attempt=1)
 
@@ -66,13 +81,8 @@ async def test_job_awaiting_approval_is_not_recovered(client, admin, server, age
     assert "restart_service" not in agent["simulator"].handled
 
 
-async def test_expired_queued_job_is_not_resurrected(client, admin, server, agent):
-    created = await client.post(
-        f"{API}/management/jobs",
-        json={"server_id": server["id"], "operation": "get_system_metrics", "params": {}},
-        headers=admin,
-    )
-    job_id = created.json()["id"]
+async def test_expired_queued_job_is_not_resurrected(client, admin, server, agent, monkeypatch):
+    job_id = await _create_job_without_dispatch(client, admin, server, monkeypatch)
     await _age_job(
         job_id,
         status=JobStatus.QUEUED,
@@ -89,13 +99,8 @@ async def test_expired_queued_job_is_not_resurrected(client, admin, server, agen
     assert any("never dispatched" in log["message"] for log in job["logs"])
 
 
-async def test_attempt_cap_stops_endless_recovery(client, admin, server, agent):
-    created = await client.post(
-        f"{API}/management/jobs",
-        json={"server_id": server["id"], "operation": "get_system_metrics", "params": {}},
-        headers=admin,
-    )
-    job_id = created.json()["id"]
+async def test_attempt_cap_stops_endless_recovery(client, admin, server, agent, monkeypatch):
+    job_id = await _create_job_without_dispatch(client, admin, server, monkeypatch)
     await _age_job(job_id, status=JobStatus.QUEUED, attempt=4)
 
     async with session_scope() as db:
