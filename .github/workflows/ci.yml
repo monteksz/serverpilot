@@ -13,6 +13,7 @@ jobs:
   backend:
     name: backend (python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +42,7 @@ jobs:
       - name: Unit + integration tests
         env:
           SERVERPILOT_TEST_DATABASE_URL: postgresql+asyncpg://postgres:testpostgres@localhost:5432/serverpilot_test
-        run: cd backend && pytest -q --timeout=120
+        run: cd backend && pytest -x -v --timeout=60
       - name: Migrations apply cleanly
         env:
           SERVERPILOT_DATABASE_URL: postgresql+asyncpg://postgres:testpostgres@localhost:5432/serverpilot_test
